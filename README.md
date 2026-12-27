@@ -1,12 +1,12 @@
 # Double Subtitles
 
-Watch with two subtitle languages on screen at the same time.
+**Two subtitles. One screen. Learn while you watch.**
 
 ## The idea
 
-Subtitles in one language help you follow a story. Subtitles in two help you learn from it.
+One subtitle helps you follow the story. Two help you learn the language.
 
-With the language you are learning on one line and your own language on the other, every sentence comes with its translation, at the moment you hear it. You pick up new words in context without pausing to look them up.
+Put the language you are learning on one line and your own on the other. When a new word comes up, its meaning is already there. No pausing, no switching tabs.
 
 ## Works with
 
