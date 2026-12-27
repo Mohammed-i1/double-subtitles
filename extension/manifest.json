@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Double Subtitles",
-  "version": "1.13",
+  "version": "1.14",
   "description": "Show two subtitle languages at once on web video players.",
   "permissions": [
     "storage"

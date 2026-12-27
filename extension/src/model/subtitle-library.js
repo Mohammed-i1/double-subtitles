@@ -11,6 +11,8 @@ class SubtitleLibrary {
     this.saved = { langs: [null, null], delay: [0, 0] };
     this.offered = new Set(); // addresses in the player's subtitle list
     this.pieces = new Map(); // address pattern -> subtitle built from small pieces
+    this.catalog = []; // {id, lang, name, translated}: what the player can provide
+    this.failed = null; // name of the last subtitle the player's server refused
   }
 
   // A new video: keep the viewer's preferences, drop everything else.
@@ -18,12 +20,45 @@ class SubtitleLibrary {
     this.subs.length = 0;
     this.pieces.clear();
     this.offered.clear();
+    this.catalog = [];
+    this.failed = null;
     this.chosen.fill(-1);
   }
 
-  add(text, label, url) {
+  setCatalog(entries) {
+    this.catalog = entries.map(({ id, code, name, translated }) => {
+      // Regional variants keep the player's own name, so they stay apart.
+      const lang = /^[a-z]{2,3}$/.test(code) || !name ? languageName(code) : name;
+      return { id, lang, name: name || lang, translated };
+    });
+  }
+
+  // The catalog entry for a line's saved language, if it still has to be downloaded.
+  pending(line) {
+    const wanted = this.saved.langs[line];
+    if (!wanted || this.subs.some((x) => x.lang === wanted)) return null;
+    return this.catalog.find((entry) => entry.lang === wanted) || null;
+  }
+
+  // Picks a subtitle that is not downloaded yet; it is shown when it arrives.
+  request(line, id) {
+    const entry = this.catalog.find((e) => e.id === id);
+    if (!entry) return;
+    this.saved.langs[line] = entry.lang;
+    this.failed = null;
+    this.chosen[line] = -1;
+    this.autoChoose();
+  }
+
+  add(text, label, url, id) {
+    const entry = id && this.catalog.find((e) => e.id === id);
+    if (entry) {
+      this.failed = null;
+      if (this.subs.some((x) => x.lang === entry.lang)) return this.autoChoose();
+    }
     const cues = parseSubtitles(text);
     if (!cues.length) return;
+    if (entry) return void this.create(cues, entry.lang, entry.lang);
     // A file covering under two minutes is one piece of a longer subtitle.
     // Timed JSON and XML files are always complete.
     const span = Math.max(...cues.map((c) => c.end)) - Math.min(...cues.map((c) => c.start));
@@ -36,9 +71,9 @@ class SubtitleLibrary {
     }
   }
 
-  create(cues, label) {
+  create(cues, label, exactLang) {
     const sample = cues[Math.min(5, cues.length - 1)].text.replace(/\n/g, " ").slice(0, 30);
-    const lang = languageName(label) || guessLanguage(cues);
+    const lang = exactLang || languageName(label) || guessLanguage(cues);
     const same = this.subs.filter((x) => x.lang === lang).length;
     const sub = { name: `${lang}${same ? " " + (same + 1) : ""} - ${sample}`, lang, cues: [], keys: new Set() };
     this.subs.push(sub);

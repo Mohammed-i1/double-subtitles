@@ -20,13 +20,27 @@
     window.postMessage({ source: "double-subs-reset" }, "*");
   }
 
+  const load = (id) => window.postMessage({ source: "double-subs-load", id }, "*");
+
+  function loadPending() {
+    for (const n of [0, 1]) {
+      const entry = library.pending(n);
+      // A refused language is only asked for again when the viewer picks it.
+      if (entry && entry.name !== library.failed) load(entry.id);
+    }
+  }
+
   // Messages from the page script (src/page/capture.js).
   window.addEventListener("message", (e) => {
     if (e.source !== window || e.data?.source !== "double-subs") return;
     checkPage();
     for (const entry of e.data.list || []) library.offered.add(entry.url);
-    const { text, url, label } = e.data.item || {};
-    if (typeof text === "string") library.add(text, label, String(url));
+    if (e.data.catalog) library.setCatalog(e.data.catalog);
+    if (e.data.failed) library.failed = library.catalog.find((x) => x.id === e.data.failed.id)?.name || null;
+    const { text, url, label, id } = e.data.item || {};
+    if (typeof text === "string") library.add(text, label, String(url), id);
+    // The saved languages are downloaded without being asked.
+    if (e.data.catalog) loadPending();
   });
   window.postMessage({ source: "double-subs-ready" }, "*");
 
@@ -52,7 +66,6 @@
     overlay ||= new OverlayView();
     if (ticks % 7 === 0) {
       playerTracks.read(video);
-      window.postMessage({ source: "double-subs-wanted", langs: library.saved.langs }, "*");
     }
     overlay.attach(video);
     handlePlayerCaptions();
@@ -65,6 +78,7 @@
   const actions = {
     file: (m) => library.add(m.text, m.name),
     choose: (m) => (library.choose(m.line, m.value), save()),
+    get: (m) => (library.request(m.line, m.id), save(), load(m.id)),
     delay: (m) => (library.setDelay(m.line, m.value), save()),
     forget: () => (library.forget(), save()),
     show: (m) => settings.set("visible", m.value),
@@ -83,6 +97,9 @@
     delay: library.delay,
     saved: library.saved.langs,
     offered: library.offered.size,
+    catalog: library.catalog.filter((entry) => !library.subs.some((x) => x.lang === entry.lang)),
+    pending: [0, 1].map((n) => library.pending(n)?.id || null),
+    failed: library.failed,
   });
 
   // Requests from the popup. Only the frame that holds the video answers.
@@ -91,7 +108,7 @@
     if (!video) return;
     actions[message.type]?.(message);
     // A second video frame without subtitles (an advert, say) must not answer first.
-    if (library.subs.length) reply(state());
+    if (library.subs.length || library.catalog.length) reply(state());
     else {
       setTimeout(() => reply(state()), 200);
       return true;
@@ -100,6 +117,7 @@
 
   settings.load().then((saved) => {
     if (saved) library.restore(saved);
+    loadPending();
   });
   setInterval(tick, 150);
 })();

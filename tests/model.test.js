@@ -50,3 +50,14 @@ test("joins a subtitle delivered in small pieces", () => {
   assert.strictEqual(library.subs.length, 1);
   assert.strictEqual(library.subs[0].cues.length, 2);
 });
+
+test("downloads a language from the player's list only when wanted", () => {
+  const library = new SubtitleLibrary();
+  library.setCatalog([{ id: "en", code: "en", name: "English" }, { id: "t:ko", code: "ko", name: "Korean", translated: true }]);
+  library.add(srt("Hello", "Bye"), "en", "u1", "en");
+  library.request(1, "t:ko");
+  assert.strictEqual(library.pending(1).id, "t:ko");
+  library.add(srt("annyeong", "jal ga"), "ko", "u2", "t:ko");
+  assert.strictEqual(library.pending(1), null);
+  assert.strictEqual(library.subs[library.chosen[1]].lang, "Korean");
+});

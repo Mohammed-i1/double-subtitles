@@ -27,7 +27,9 @@ class PopupView {
     this.$("saved").textContent = "Saved for next episodes: " + state.saved.map((l) => l || "not set").join(" + ");
   }
 
-  statusText({ names, offered }) {
+  statusText({ names, offered, catalog, failed }) {
+    if (failed) return "The server refused the " + failed + " subtitle. Wait a few minutes, then choose it again.";
+    if (catalog.length) return names.length + " subtitle(s) ready. Choose any language below to download it.";
     if (names.length) {
       return names.length + " subtitle(s) ready. Choose your two below." + (offered ? " Player lists " + offered + "." : "");
     }
@@ -36,18 +38,34 @@ class PopupView {
   }
 
   renderLines(state) {
-    const names = JSON.stringify(state.names);
+    const names = JSON.stringify([state.names, state.catalog.map((e) => e.id)]);
     [0, 1].forEach((n) => {
       if (names !== this.listed) {
-        this.$("s" + n).replaceChildren(new Option("(none)", -1), ...state.names
-          .map((name, i) => new Option(name, i))
-          .sort((x, y) => x.text.localeCompare(y.text)));
+        this.$("s" + n).replaceChildren(...this.options(state));
       }
-      this.fill("s" + n, state.chosen[n]);
+      this.fill("s" + n, state.pending[n] ? "get:" + state.pending[n] : state.chosen[n]);
       this.fill("d" + n, state.delay[n]);
       this.$("on" + n).checked = state.lines[n];
     });
     this.listed = names;
+  }
+
+  // Downloaded subtitles first, then everything the player can still provide.
+  options({ names, catalog }) {
+    const sorted = (list) => list.sort((x, y) => x.text.localeCompare(y.text));
+    const group = (label, entries) => {
+      if (!entries.length) return [];
+      const element = document.createElement("optgroup");
+      element.label = label;
+      element.append(...sorted(entries.map((e) => new Option(e.name, "get:" + e.id))));
+      return [element];
+    };
+    return [
+      new Option("(none)", -1),
+      ...sorted(names.map((name, i) => new Option(name, i))),
+      ...group("On this video", catalog.filter((e) => !e.translated)),
+      ...group("Auto-translate", catalog.filter((e) => e.translated)),
+    ];
   }
 
   renderDisplay(state) {
@@ -80,7 +98,12 @@ class PopupView {
   bind(send, loadFile) {
     const $ = (id) => this.$(id);
     [0, 1].forEach((n) => {
-      $("s" + n).onchange = (e) => send({ type: "choose", line: n, value: Number(e.target.value) });
+      $("s" + n).onchange = (e) => {
+        const { value } = e.target;
+        e.target.blur();
+        if (value.startsWith("get:")) send({ type: "get", line: n, id: value.slice(4) });
+        else send({ type: "choose", line: n, value: Number(value) });
+      };
       $("d" + n).oninput = (e) => send({ type: "delay", line: n, value: Number(e.target.value) || 0 });
       $("on" + n).onchange = (e) => send({ type: "line", line: n, value: e.target.checked });
       for (const key of ["color", "shade", "strength"]) {

@@ -6,7 +6,7 @@
 
 **Two subtitles. One screen. Learn while you watch.**
 
-![Version](https://img.shields.io/badge/version-1.13-7c6cff?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.14-7c6cff?style=for-the-badge)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
