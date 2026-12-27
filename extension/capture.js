@@ -166,6 +166,11 @@
   // The extension asks for anything captured before it was ready.
   window.addEventListener("message", (e) => {
     if (e.source !== window) return;
+    if (e.data?.source === "double-subs-off") {
+      try {
+        window.jwplayer?.().setCurrentCaptions?.(0);
+      } catch {}
+    }
     if (e.data?.source === "double-subs-ready") {
       found.forEach(send);
       for (const [url, label] of listed) window.postMessage({ source: "double-subs", list: [{ url, label }] }, "*");

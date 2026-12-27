@@ -151,6 +151,7 @@
 
   // Players with their own subtitle layer are found by what it says: the current line.
   const squash = (s) => s.replace(/[\s\u200e\u200f\u202a-\u202e]+/g, "");
+  let stoppedFor = null;
   const covered = new Set(); // elements we made invisible
 
   function currentLines() {
@@ -209,17 +210,24 @@
       if (hider.parentNode !== place) place.appendChild(hider);
       for (const track of video.textTracks) {
         if (track.mode === "showing" && ["subtitles", "captions"].includes(track.kind)) {
-          track.mode = "hidden";
           silenced.add(track);
+          track.mode = "hidden";
         }
+        if (track.mode === "hidden" && silenced.has(track) && tracks.has(track)) track.mode = "disabled";
+      }
+      // Ask the player itself to select "Off", once for each video.
+      if (stoppedFor !== video.currentSrc && ticks > 10) {
+        stoppedFor = video.currentSrc;
+        window.postMessage({ source: "double-subs-off" }, "*");
       }
       findOwnLayers();
       // Opacity, because a child element cannot override it.
       for (const el of covered) el.style.setProperty("opacity", "0", "important");
     } else {
       hider.remove();
-      for (const track of silenced) if (track.mode === "hidden") track.mode = "showing";
+      for (const track of silenced) if (track.mode !== "showing") track.mode = "showing";
       silenced.clear();
+      stoppedFor = null;
       for (const el of covered) el.style.removeProperty("opacity");
       covered.clear();
     }
