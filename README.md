@@ -17,7 +17,7 @@
 
 <br>
 
-<img src="docs/player.png" width="820" alt="A video with an English subtitle and an Arabic subtitle shown together">
+<img src="docs/player.png" width="900" alt="Illustration of a video page with an English subtitle and an Arabic subtitle shown together">
 
 </div>
 
@@ -112,4 +112,4 @@ node --test
 
 Your settings are stored in your browser. The extension has no server, account or tracking. It asks for access to all sites so it can find the video wherever you watch, and it only reads subtitles that the video page itself provides.
 
-<sub>Screenshots show sample text over an illustrated video player.</sub>
+<sub>The video page above is an illustration with made-up titles and channels, not a real screenshot. The subtitles and menu are drawn by the extension code.</sub>
