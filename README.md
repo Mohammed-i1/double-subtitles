@@ -31,8 +31,8 @@ It also helps when you watch with someone who reads a different language: one sc
 
 ## Works with
 
-- YouTube
-- Any video player
+![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)
+![Online video players](https://img.shields.io/badge/Online_Video_Players-7c6cff?style=for-the-badge&logo=html5&logoColor=white)
 
 ## The menu
 
