@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="extension/icon128.png" width="96" alt="Double Subtitles icon">
+<img src="extension/icons/icon128.png" width="96" alt="Double Subtitles icon">
 
 # Double Subtitles
 
