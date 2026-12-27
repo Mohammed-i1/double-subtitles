@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="styles/popup.css">
+<header>
+  <img src="../../icons/icon128.png" alt="">
+  <h1>Double Subtitles</h1>
+  <input id="show" class="switch" type="checkbox" title="Turn double subtitles on or off" aria-label="Turn double subtitles on or off" hidden>
+</header>
+<div id="status">Looking for a video...</div>
+<div id="controls" hidden>
+<div id="main">
+  <section class="card">
+    <div class="title"><span class="dot top"></span>Top line<input id="on0" class="switch end" type="checkbox" aria-label="Show top line"></div>
+    <select id="s0" aria-label="Top line subtitles"></select>
+    <label class="row">Delay (seconds)<input id="d0" type="number" step="0.5"></label>
+  </section>
+  <section class="card">
+    <div class="title"><span class="dot"></span>Bottom line<input id="on1" class="switch end" type="checkbox" aria-label="Show bottom line"></div>
+    <select id="s1" aria-label="Bottom line subtitles"></select>
+    <label class="row">Delay (seconds)<input id="d1" type="number" step="0.5"></label>
+  </section>
+  <section class="card">
+    <label class="upload">Load a subtitle file (.srt / .vtt)<input id="file" type="file" accept=".srt,.vtt" multiple></label>
+  </section>
+  <section class="card">
+    <label class="row flush">Show player's own subtitles<input id="playerSubs" class="switch" type="checkbox"></label>
+  </section>
+  <button id="openDisplay" class="nav">Display settings &rsaquo;</button>
+  <footer>
+    <span id="saved"></span>
+    <button id="forget">Forget</button>
+  </footer>
+</div>
+<div id="display" hidden>
+  <button id="back" class="nav">&lsaquo; Back to subtitles</button>
+  <section class="card">
+    <div class="title"><span class="dot top"></span>Top line</div>
+    <label class="row">Text color<input id="color0" type="color"></label>
+    <label class="row">Shading color<input id="shade0" type="color"></label>
+    <div class="row"><label for="strength0">Shading strength</label><span id="strengthValue0"></span></div>
+    <input id="strength0" type="range" min="0" max="100" step="5">
+  </section>
+  <section class="card">
+    <div class="title"><span class="dot"></span>Bottom line</div>
+    <label class="row">Text color<input id="color1" type="color"></label>
+    <label class="row">Shading color<input id="shade1" type="color"></label>
+    <div class="row"><label for="strength1">Shading strength</label><span id="strengthValue1"></span></div>
+    <input id="strength1" type="range" min="0" max="100" step="5">
+  </section>
+  <section class="card">
+    <div class="row heading"><label for="size">Text size</label><span id="sizeValue"></span></div>
+    <input id="size" type="range" step="10" min="50" max="250">
+    <div class="row spaced"><label for="bottom">Height from bottom</label><span id="bottomValue"></span></div>
+    <input id="bottom" type="range" step="1" min="0" max="80">
+    <label class="row">Hide [ ] descriptions<input id="clean" class="switch" type="checkbox"></label>
+  </section>
+</div>
+</div>
+<script src="popup-view.js"></script>
+<script src="../controller/popup-controller.js"></script>

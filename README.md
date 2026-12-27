@@ -6,7 +6,7 @@
 
 **Two subtitles. One screen. Learn while you watch.**
 
-![Version](https://img.shields.io/badge/version-1.12-7c6cff?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.13-7c6cff?style=for-the-badge)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
@@ -86,14 +86,27 @@ If a language is missing from the list, select it once in the player's own subti
 
 ## Under the hood
 
-| Part | What it does |
-| --- | --- |
-| `capture.js` | Notices the subtitle files the player downloads |
-| `parser.js` | Reads SRT, WebVTT, TTML and timed JSON |
-| `content.js` | Draws the two lines over the video, inside a Shadow DOM so page styles do not affect them |
-| `popup.html` / `popup.js` | The menu |
+The code follows Model-View-Controller.
+
+```
+extension/
+├── manifest.json
+├── icons/
+└── src/
+    ├── model/        subtitle parsing, languages, the subtitle library, settings
+    ├── view/         the on-video lines, the popup, and their stylesheets in styles/
+    ├── controller/   connects the models and views, finds the video
+    └── page/         runs inside the web page and notices subtitle downloads
+tests/                model tests
+```
 
 Plain JavaScript: no frameworks, no libraries and no build step.
+
+Run the tests with Node.js:
+
+```
+node --test
+```
 
 ## Privacy
 

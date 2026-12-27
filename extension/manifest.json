@@ -1,19 +1,19 @@
 {
   "manifest_version": 3,
   "name": "Double Subtitles",
-  "version": "1.12",
+  "version": "1.13",
   "description": "Show two subtitle languages at once on web video players.",
   "permissions": [
     "storage"
   ],
   "action": {
     "default_title": "Double Subtitles",
-    "default_popup": "popup.html",
+    "default_popup": "src/view/popup.html",
     "default_icon": {
-      "16": "icon16.png",
-      "32": "icon32.png",
-      "48": "icon48.png",
-      "128": "icon128.png"
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
     }
   },
   "content_scripts": [
@@ -22,7 +22,7 @@
         "<all_urls>"
       ],
       "js": [
-        "capture.js"
+        "src/page/capture.js"
       ],
       "run_at": "document_start",
       "all_frames": true,
@@ -34,8 +34,17 @@
         "<all_urls>"
       ],
       "js": [
-        "parser.js",
-        "content.js"
+        "src/model/subtitle-parser.js",
+        "src/model/languages.js",
+        "src/model/text-cleaner.js",
+        "src/model/subtitle-library.js",
+        "src/model/settings.js",
+        "src/view/styles/load-style.js",
+        "src/view/overlay-view.js",
+        "src/view/player-captions-view.js",
+        "src/controller/video-finder.js",
+        "src/controller/player-tracks.js",
+        "src/controller/overlay-controller.js"
       ],
       "run_at": "document_start",
       "all_frames": true,
@@ -43,9 +52,20 @@
     }
   ],
   "icons": {
-    "16": "icon16.png",
-    "32": "icon32.png",
-    "48": "icon48.png",
-    "128": "icon128.png"
-  }
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/view/styles/overlay.css",
+        "src/view/styles/player-captions.css"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
 }

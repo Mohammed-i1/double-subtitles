@@ -1,0 +1,20 @@
+/* Hides the player's own subtitles while ours are on screen. */
+.jw-captions,
+.jw-text-track-container,
+.plyr__captions,
+.vjs-text-track-display,
+.art-subtitle,
+.shaka-text-container,
+.vds-captions,
+media-captions,
+.fp-captions,
+.clappr-subtitles,
+.ytp-caption-window-container,
+.player-timedtext {
+  display: none !important;
+}
+video::cue {
+  color: transparent !important;
+  background: transparent !important;
+  text-shadow: none !important;
+}

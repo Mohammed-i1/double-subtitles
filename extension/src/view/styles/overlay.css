@@ -1,0 +1,25 @@
+/* The two subtitle lines drawn over the video. Loaded inside a shadow root. */
+:host {
+  display: block !important;
+  visibility: visible !important;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 2147483647;
+}
+* { box-sizing: border-box; font-family: system-ui, sans-serif; }
+#box { position: fixed; pointer-events: none; text-align: center; }
+.line {
+  display: table;
+  margin: 4px auto 0;
+  padding: 1px 8px;
+  background: #000a;
+  color: #fff;
+  white-space: pre-line;
+  line-height: 1.35;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000;
+  unicode-bidi: plaintext;
+}
+.line:empty { display: none; }
