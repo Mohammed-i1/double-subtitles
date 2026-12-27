@@ -149,6 +149,58 @@
   hider.textContent = playerText + " { display: none !important; }" +
     " video::cue { color: transparent !important; background: transparent !important; text-shadow: none !important; }";
 
+  // Players with their own subtitle layer are found by what it says: the current line.
+  const squash = (s) => s.replace(/[\s\u200e\u200f\u202a-\u202e]+/g, "");
+  const covered = new Set(); // elements we made invisible
+
+  function currentLines() {
+    const t = video.currentTime;
+    const lines = new Set();
+    for (const sub of subs) {
+      for (const c of sub.cues) {
+        if (t < c.start - 1 || t > c.end + 1) continue;
+        for (const part of [c.text, ...c.text.split("\n")]) {
+          if (squash(part).length >= 4) lines.add(squash(part));
+        }
+      }
+    }
+    return lines;
+  }
+
+  // The layer may be wrapped in several boxes; take the outermost one holding nothing else.
+  function wholeLayer(el, text) {
+    let parent = el.parentElement;
+    while (parent && parent !== document.body && squash(parent.textContent) === text
+        && !parent.querySelector("video, button, input, [role=button], [role=slider]")) {
+      el = parent;
+      parent = el.parentElement;
+    }
+    return el;
+  }
+
+  function coverByText(root, lines) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      let el = walker.currentNode.parentElement;
+      if (!el || /^(SCRIPT|STYLE|OPTION|NOSCRIPT)$/.test(el.tagName)) continue;
+      // A line may be split into several spans, so look a few levels up for the largest match.
+      let best = null;
+      for (let up = 0; el && el !== document.body && up < 4; up++, el = el.parentElement) {
+        const text = squash(el.textContent);
+        if (lines.has(text) && !el.querySelector("video, button, input")) best = [el, text];
+      }
+      if (best) covered.add(wholeLayer(...best));
+    }
+  }
+
+  function findOwnLayers() {
+    const lines = currentLines();
+    if (!lines.size || !document.body) return;
+    coverByText(document.body, lines);
+    const top = video.getRootNode();
+    if (top !== document) coverByText(top, lines);
+  }
+
   function handlePlayerSubs() {
     // When the whole extension is off, leave the player exactly as it was.
     if (visible && !settings.playerSubs) {
@@ -161,10 +213,15 @@
           silenced.add(track);
         }
       }
+      findOwnLayers();
+      // Opacity, because a child element cannot override it.
+      for (const el of covered) el.style.setProperty("opacity", "0", "important");
     } else {
       hider.remove();
       for (const track of silenced) if (track.mode === "hidden") track.mode = "showing";
       silenced.clear();
+      for (const el of covered) el.style.removeProperty("opacity");
+      covered.clear();
     }
   }
 
