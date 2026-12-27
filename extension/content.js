@@ -15,6 +15,21 @@
   const offered = new Set(); // addresses in the player's subtitle list
   const asked = new Set();
 
+  // Sites that change the video without reloading the page change its address.
+  const pageKey = () => location.pathname + (new URLSearchParams(location.search).get("v") || "");
+  let page = pageKey();
+
+  function checkPage() {
+    if (pageKey() === page) return;
+    page = pageKey();
+    subs.length = 0;
+    pieces.clear();
+    offered.clear();
+    chosen.fill(-1);
+    covered.clear();
+    window.postMessage({ source: "double-subs-reset" }, "*");
+  }
+
   function autoChoose() {
     [0, 1].forEach((n) => {
       const wanted = saved.langs[n];
@@ -61,8 +76,9 @@
     const cues = parseSubtitles(text);
     if (!cues.length) return;
     // A file covering under two minutes is one piece of a longer subtitle.
+    // Timed JSON and XML files are always complete.
     const span = Math.max(...cues.map((c) => c.end)) - Math.min(...cues.map((c) => c.start));
-    if (url && span < 120) {
+    if (url && span < 120 && !/^\s*[{<]/.test(text)) {
       const pattern = url.split("?")[0].replace(/\d+(?=\.\w+$|$)/, "#");
       if (pieces.has(pattern)) addCues(pieces.get(pattern), cues);
       else pieces.set(pattern, createSub(cues, label));
@@ -102,6 +118,7 @@
 
   window.addEventListener("message", (e) => {
     if (e.source !== window || e.data?.source !== "double-subs") return;
+    checkPage();
     for (const entry of e.data.list || []) offered.add(entry.url);
     const { text, url, label } = e.data.item || {};
     if (typeof text === "string") addSubtitle(text, label, String(url));
@@ -143,7 +160,9 @@
 
   // Keeps the player's own subtitles out of the way unless the user wants them.
   const playerText = ".jw-captions, .jw-text-track-container, .plyr__captions, .vjs-text-track-display, " +
-    ".art-subtitle, .shaka-text-container, .vds-captions, media-captions, .fp-captions, .clappr-subtitles";
+ ".art-subtitle, .shaka-text-container, .vds-captions, media-captions, .fp-captions, .clappr-subtitles, " +
+    ".ytp-caption-window-container, .player-timedtext";
+  const knownLayers = ".ytp-caption-window-container, .player-timedtext";
   const silenced = new Set(); // native tracks we switched from showing to hidden
   const hider = document.createElement("style");
   hider.textContent = playerText + " { display: none !important; }" +
@@ -220,7 +239,8 @@
         stoppedFor = video.currentSrc;
         window.postMessage({ source: "double-subs-off" }, "*");
       }
-      findOwnLayers();
+      // Searching by text is only needed when the player's layer is unknown.
+      if (!document.querySelector(knownLayers)) findOwnLayers();
       // Opacity, because a child element cannot override it.
       for (const el of covered) el.style.setProperty("opacity", "0", "important");
     } else {
@@ -247,6 +267,7 @@
 
   function tick() {
     ticks++;
+    checkPage();
     // Searching the whole page is slow, so only look again now and then.
     if (!video?.isConnected || !video.clientWidth || ticks % 10 === 0) video = findVideo();
     if (!video) {
@@ -254,7 +275,10 @@
       return;
     }
     if (!ui) buildUI();
-    if (ticks % 7 === 0) readPlayerTracks();
+    if (ticks % 7 === 0) {
+      readPlayerTracks();
+      window.postMessage({ source: "double-subs-wanted", langs: saved.langs }, "*");
+    }
 
     // In fullscreen only the fullscreen element's children are drawn.
     const full = document.fullscreenElement;

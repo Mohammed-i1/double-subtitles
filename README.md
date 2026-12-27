@@ -10,6 +10,7 @@ With the language you are learning on one line and your own language on the othe
 
 ## Works with
 
+- YouTube
 - Any video player
 
 ## Features
