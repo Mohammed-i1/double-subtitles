@@ -99,4 +99,4 @@ Plain JavaScript: no frameworks, no libraries and no build step.
 
 Your settings are stored in your browser. The extension has no server, account or tracking. It asks for access to all sites so it can find the video wherever you watch, and it only reads subtitles that the video page itself provides.
 
-<sub>Screenshots show sample text over an illustrated scene.</sub>
+<sub>Screenshots show sample text over an illustrated video player.</sub>
